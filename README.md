@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# <App Name> — LLM Cost Optimizer
 
-## Getting Started
+> 🚧 Work in progress. Round 1 take-home for Meterline (fictional company).
 
-First, run the development server:
+<App Name> is a free web app that shows engineering teams how much they could save on their LLM API bill. Describe your workload in plain English or fill in a short form. You get an instant breakdown: what you spend today, which cheaper models meet your quality needs, and which pricing levers you're missing (prompt caching, batch, routing, committed capacity).
 
+It is built for engineers and founders at early-stage startups whose LLM bill is growing every month and who haven't had time to check whether a cheaper model would do the same job.
+
+**Live demo:** _coming soon_ · **Demo video:** _coming soon_
+
+## Screenshots
+
+_Coming soon (landing page, workload form, results page)._
+
+## Features (MVP)
+
+- [ ] **Workload input:** multi-line workloads across 6+ providers. Form state persists across reloads.
+- [ ] **Plain-English intake:** an LLM turns a description into structured workload lines. The output is validated with a schema, the user reviews it, and the form is the fallback if the call fails.
+- [ ] **Cost engine:** deterministic code for downgrade, caching, batch, routing and committed-capacity levers, with no double-counting.
+- [ ] **Results page:** headline savings, per-line breakdown, top-3 model comparison and a lever chart.
+- [ ] **Lead capture:** email capture, a stored lead, a transactional email and abuse protection.
+- [ ] **Shareable report URL:** a public URL with a dynamic Open Graph image.
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js (App Router) + TypeScript |
+| Styling | Tailwind CSS |
+| Validation | Zod |
+| Tests | Vitest |
+| Database | Supabase (Postgres) _(planned)_ |
+| Email | Resend _(planned)_ |
+| Rate limiting | Upstash Redis _(planned)_ |
+| Hosting | Vercel |
+
+The reasons for these choices go in [ARCHITECTURE.md](./ARCHITECTURE.md).
+
+## Quick start
+
+### Prerequisites
+- Node.js 22 (LTS)
+- npm
+
+### Install and run locally
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/<your-username>/<repo-name>.git
+cd <repo-name>
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Useful scripts
+```bash
+npm run lint        # ESLint
+npm run typecheck   # TypeScript, no emit
+npm test            # Vitest
+npm run format      # Prettier
+npm run build       # production build
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose | Required |
+|---|---|---|
+| `LLM_API_KEY` | Key for the intake LLM (server only) | For AI intake |
+| `LLM_DAILY_SPEND_CAP_USD` | Hard daily cap on LLM spend | Yes |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | For lead capture |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase server key (never exposed to the client) | For lead capture |
+| `RESEND_API_KEY` | Transactional email | For lead capture |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Rate limiting | Yes in production |
+| `NEXT_PUBLIC_SITE_URL` | Base URL for share links and OG images | Yes |
 
-## Learn More
+The app works with no LLM key: plain-English intake is turned off and the manual form is used.
 
-To learn more about Next.js, take a look at the following resources:
+### Deploy
+_Coming soon (Vercel steps)._
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Decisions
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+_Five trade-offs and the reasons for them. Filled in during the week._
 
-## Deploy on Vercel
+1. _TBD_
+2. _TBD_
+3. _TBD_
+4. _TBD_
+5. _TBD_
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project docs
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| File | What's in it |
+|---|---|
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | System diagram, data flow, stack choices, scaling |
+| [BUILD_LOG.md](./BUILD_LOG.md) | Daily log |
+| [RETRO.md](./RETRO.md) | Retrospective |
+| [TESTS.md](./TESTS.md) | Automated tests and how to run them |
+| [PRICING_SOURCES.md](./PRICING_SOURCES.md) | Every price, with its source and the date it was checked |
+| [MODEL_TIERS.md](./MODEL_TIERS.md) | Quality tiers per task type, with sources |
+| [PROMPTS.md](./PROMPTS.md) | LLM prompts and output schema |
+| [GTM.md](./GTM.md) · [UNIT_ECONOMICS.md](./UNIT_ECONOMICS.md) · [METRICS.md](./METRICS.md) | Business thinking |
+| [CUSTOMER_CONVERSATIONS.md](./CUSTOMER_CONVERSATIONS.md) · [LANDING_COPY.md](./LANDING_COPY.md) | User research and copy |
