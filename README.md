@@ -1,8 +1,8 @@
-# <App Name> — LLM Cost Optimizer
+# TokenTrim — LLM Cost Optimizer
 
 > 🚧 Work in progress. Round 1 take-home for Meterline (fictional company).
 
-<App Name> is a free web app that shows engineering teams how much they could save on their LLM API bill. Describe your workload in plain English or fill in a short form. You get an instant breakdown: what you spend today, which cheaper models meet your quality needs, and which pricing levers you're missing (prompt caching, batch, routing, committed capacity).
+TokenTrim is a free web app that shows engineering teams how much they could save on their LLM API bill. Describe your workload in plain English or fill in a short form. You get an instant breakdown: what you spend today, which cheaper models meet your quality needs, and which pricing levers you're missing (prompt caching, batch, routing, committed capacity).
 
 It is built for engineers and founders at early-stage startups whose LLM bill is growing every month and who haven't had time to check whether a cheaper model would do the same job.
 
@@ -44,8 +44,8 @@ The reasons for these choices go in [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ### Install and run locally
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/NamanT07/llm-cost-optimizer.git
+cd llm-cost-optimizer
 npm install
 cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
