@@ -15,3 +15,31 @@
 * The brief and form were received on 2026-12-21, so the deadline is 2026-12-27, 11:59 PM IST.
 * The submission form lists DEVLOG.md as required, but the brief doesn't define it. I'm treating it as a technical journal (commands, errors, fixes) that complements this file.
 
+
+
+\## Day 2 — 2026-12-22
+
+\*\*Hours worked:\*\* 3
+
+\*\*Shipped today:\*\* GitHub Actions CI (lint, type-check, tests on every push to main), now green. Fixed the README app name (TokenTrim). Started the AI-usage log in DEVLOG.md.
+
+\*\*Learned:\*\* How LLMs work at their core: they're text-completion machines that predict the next token. They're also stateless, so the model remembers nothing between calls. A chat "remembers" only because the app re-sends the whole previous conversation with every new message. Also learned that CI starts from a clean machine, so anything generated locally and git-ignored (like Next.js route types in .next/) has to be regenerated in CI.
+
+\*\*Stuck on:\*\* CI failed with "Cannot find name 'LayoutProps'" even though it passed locally. Fixed by running `next typegen` before `tsc`.
+
+\*\*Tomorrow:\*\* Collect official pricing for all 6 providers.
+
+
+
+\## Day 3 — 2026-12-23
+
+\*\*Hours worked:\*\* 5
+
+\*\*Shipped today:\*\* Studied how LLM pricing works (input, cached input, output, batch) and how the levers combine without double-counting. Started PRICING\_SOURCES.md with OpenAI.
+
+\*\*Learned:\*\* Because LLMs are stateless, input tokens grow with every chat turn as history is re-sent. That's why input is often the biggest part of the bill and why prompt caching matters. Caching only reduces input cost, batch only applies to work that can wait, and levers must be applied in sequence on the result of the previous one.
+
+\*\*Stuck on:\*\* Understanding the pricing columns took longer than planned, so pricing research is behind schedule.
+
+\*\*Tomorrow:\*\* Finish pricing for the remaining 5 providers, draft MODEL\_TIERS.md, and turn prices into typed data in code.
+
