@@ -39,3 +39,10 @@
 
 **Tomorrow:** Finish pricing for the remaining 5 providers, draft MODEL_TIERS.md, and turn prices into typed data in code.
 
+
+## Day 4 — 2026-12-24
+**Hours worked:** 3
+**Shipped today:** Official pricing for 17 models across 6 providers in PRICING_SOURCES.md (standard, batch, cache read/write), with URLs, dates and assumptions. Fixed Markdown escaping caused by Notepad.
+**Learned:** Pricing rules differ a lot by provider: cache write fees (OpenAI, Anthropic), batch/cache stacking (yes for OpenAI, Anthropic, Google; no for Groq), off-peak pricing (DeepSeek), and scheduled price changes (Gemini 3.8 Flash).
+**Stuck on:** Conflicting Mistral prices between the marketing and docs pages; Windows Notepad escaping Markdown on paste.
+**Tomorrow:** MODEL_TIERS.md, prices in code (models.ts), and the cost engine levers with tests.
