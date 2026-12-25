@@ -6,7 +6,7 @@ TokenTrim is a free web app that shows engineering teams how much they could sav
 
 It is built for engineers and founders at early-stage startups whose LLM bill is growing every month and who haven't had time to check whether a cheaper model would do the same job.
 
-**Live demo:** _coming soon_ · **Demo video:** _coming soon_
+**Live demo:** https://llm-cost-optimizer-xi-ivory.vercel.app/ · **Demo video:** _coming soon_
 
 ## Screenshots
 
