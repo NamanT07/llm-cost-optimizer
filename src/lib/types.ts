@@ -18,8 +18,15 @@ export interface ModelPricing {
   outputPerMTok: number;
   cacheReadPerMTok?: number; // undefined = provider has no caching
   cacheWritePerMTok?: number;
+  /** How many times per month the repeated prefix is (re)written to the cache. */
+  cacheWritesPerMonth?: number;
   batchDiscount?: number; // 0.5 means 50% off
+  /** True if the provider also discounts cached tokens inside batch jobs. */
+  batchStacksWithCache?: boolean;
 }
+
+/** Quality tier of a model for one task type (see MODEL_TIERS.md). */
+export type QualityTier = "frontier" | "strong" | "basic";
 
 /** One line of the user's workload, e.g. "support bot on model X". */
 export interface WorkloadLine {
