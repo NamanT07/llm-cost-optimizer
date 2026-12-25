@@ -46,3 +46,11 @@
 **Learned:** Pricing rules differ a lot by provider: cache write fees (OpenAI, Anthropic), batch/cache stacking (yes for OpenAI, Anthropic, Google; no for Groq), off-peak pricing (DeepSeek), and scheduled price changes (Gemini 3.8 Flash).
 **Stuck on:** Conflicting Mistral prices between the marketing and docs pages; Windows Notepad escaping Markdown on paste.
 **Tomorrow:** MODEL_TIERS.md, prices in code (models.ts), and the cost engine levers with tests.
+
+
+## Day 5 — 2026-12-25
+**Hours worked:** 5
+**Shipped today:** MODEL_TIERS.md (tiers from the Artificial Analysis Intelligence Index plus task rules), 19 models as typed data, tier rules in code, and the full cost engine (downgrade, caching, batch, routing, commitment) with 16 passing tests.
+**Learned:** TypeScript basics coming from Java (types, unions, Record, array methods). Applying levers in sequence on the previous result makes double-counting impossible by design.
+**Stuck on:** Vitest didn't understand the "@/" import alias (fixed with vitest.config.mts); a Vite warning about ESM in a CommonJS file (fixed by renaming to .mts).
+**Tomorrow:** Workload form, results page, Vercel deploy, then AI intake, lead capture and share URL.
