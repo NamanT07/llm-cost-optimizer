@@ -25,29 +25,35 @@ Return ONLY a JSON object, no other text, in exactly this shape:
 
 Rules:
 1. One line per distinct workload (e.g. a support bot and a nightly tagging job are two lines). At most 10 lines.
-2. modelId MUST be one of these ids. If the user names a model that is not listed, pick the closest one from the same provider and add "modelId" to inferred:
-- openai:gpt-6.3-astra (GPT-6.3 Astra)
-- openai:gpt-6.2-sol (GPT-6.2 Sol)
-- openai:gpt-6.1-terra (GPT-6.1 Terra)
-- openai:gpt-6-luna (GPT-6 Luna)
-- anthropic:claude-fable-5.2 (Claude Fable 5.2)
-- anthropic:claude-opus-5.6 (Claude Opus 5.6)
-- anthropic:claude-sonnet-5.6 (Claude Sonnet 5.6)
-- anthropic:claude-haiku-5.5 (Claude Haiku 5.5)
-- google:gemini-4-carbon (Gemini Carbon)
-- google:gemini-4-neon (Gemini Neon)
-- google:gemini-4-hydrogen (Gemini Hydrogen)
-- google:gemini-3.5-flash-lite (Gemini 3.5 Flash-Lite)
-- mistral:mistral-large-4 (Mistral Large 4)
-- mistral:mistral-5-flash (Mistral 5 Flash)
-- mistral:mistral-5-nano (Mistral 5 Nano)
-- deepseek:deepseek-v4-pro (DeepSeek V4 Pro)
-- deepseek:deepseek-flash (DeepSeek Flash)
-- groq:gpt-oss-120b (gpt-oss-120b (Groq))
-- groq:gpt-oss-20b (gpt-oss-20b (Groq))
+2. modelId MUST be one of these ids (each is marked flagship, mid or small):
+- openai:gpt-6.3-astra (GPT-6.3 Astra, flagship)
+- openai:gpt-6.2-sol (GPT-6.2 Sol, mid)
+- openai:gpt-6.1-terra (GPT-6.1 Terra, mid)
+- openai:gpt-6-luna (GPT-6 Luna, small)
+- anthropic:claude-fable-5.2 (Claude Fable 5.2, flagship)
+- anthropic:claude-opus-5.6 (Claude Opus 5.6, mid)
+- anthropic:claude-sonnet-5.6 (Claude Sonnet 5.6, mid)
+- anthropic:claude-haiku-5.5 (Claude Haiku 5.5, small)
+- google:gemini-4-carbon (Gemini Carbon, flagship)
+- google:gemini-4-neon (Gemini Neon, mid)
+- google:gemini-4-hydrogen (Gemini Hydrogen, mid)
+- google:gemini-3.5-flash-lite (Gemini 3.5 Flash-Lite, small)
+- mistral:mistral-large-4 (Mistral Large 4, flagship)
+- mistral:mistral-5-flash (Mistral 5 Flash, mid)
+- mistral:mistral-5-nano (Mistral 5 Nano, small)
+- deepseek:deepseek-v4-pro (DeepSeek V4 Pro, flagship)
+- deepseek:deepseek-flash (DeepSeek Flash, small)
+- groq:gpt-oss-120b (gpt-oss-120b (Groq), flagship)
+- groq:gpt-oss-20b (gpt-oss-20b (Groq), small)
+   If the user names a model that is NOT listed (an older or renamed model), map it by its ROLE in that provider's lineup, never just to the newest flagship:
+   - names containing mini, nano, flash, lite, haiku or small -> that provider's small model;
+   - older general-purpose models (e.g. GPT-4o, GPT-4.1, Claude 3.5 Sonnet, Gemini 1.5 Pro) -> that provider's cheaper mid model;
+   - only use a flagship if the user names that flagship or a top model (opus, pro, ultra, "most powerful").
+   If only a provider is named ("we use Claude"), use its cheaper mid model.
+   Whenever you map, add "modelId" to inferred and say which model you mapped to in "notes".
 3. taskType is one of: "chat", "classification", "summarisation", "code", "rag", "agentic".
 4. quality is one of: "frontier" (they say quality must not drop), "good_enough" (default), "cheapest" (they say cost matters most).
-5. requestsPerMonth: convert per day x 30, per week x 4.3. Integers only.
+5. requestsPerMonth: convert per day x 30, per week x 4.3. Integers only. If no volume is stated (e.g. "a lot"), use 10000, add "requestsPerMonth" to inferred, and say in "notes" that the user should enter their real volume.
 6. Tokens: 1 token is about 0.75 English words. If not stated, use typical values for the task (chat about 1,500 input / 300 output; classification about 400 / 20; summarisation about 3,000 / 300; code about 4,000 / 800; rag about 3,000 / 300; agentic about 6,000 / 600).
 7. cachedPrefixShare: fraction (0 to 1) of each request's input that is the same every time (system prompt, fixed instructions). Default 0.5 for chat/rag/agentic, 0.3 otherwise.
 8. batchableShare: fraction (0 to 1) of requests that can wait 24 hours (nightly jobs, backfills, reports). Default 0 for live user-facing work.
@@ -112,4 +118,6 @@ At most 10 lines. Anything outside the schema (bad JSON, an unknown model id, a 
 - **Provider switch: Groq → Gemini.** The first version used Groq (cheapest per token). I couldn't sign in to the Groq console to create a key during the build week, so I added Gemini 3.5 Flash-Lite as the main provider and kept Groq as an option (`src/lib/server/llm.ts` picks whichever key is set). Gemini is called through its native API with the `x-goog-api-key` header, because Google's docs document that header for the new AI Studio key type.
 
 - **First version of the review panel showed a "list price today" for each extracted line.** Removed: the brief asks for review *before* any cost is calculated, and showing a price could anchor the user before they've checked the numbers.
-- _To add after testing with real descriptions on the live site: any descriptions the model got wrong, and the prompt changes made in response._
+- **Live test, Day 6: an unlisted model was mapped to the most expensive flagship.** Input: *"We get about 5k requests a day on GPT-4o for customer chat"* (plus two more workloads in the same message). The first prompt said "if the model isn't listed, pick the closest one from the same provider". Gemini mapped GPT-4o to **GPT-6.3 Astra**, OpenAI's flagship ($8 / $40 per 1M tokens), and marked it as guessed. Volume conversion was correct (5k × 30 = 150,000/month). The problem: an inflated "current cost" means inflated "savings", which is exactly the kind of number an engineer stops trusting. **Fix:** the prompt now lists each model's tier (flagship / mid / small) and tells the model to map unlisted models by their *role* in the lineup: mini/nano/flash/lite/haiku → small; older general-purpose models (GPT-4o, Claude 3.5 Sonnet…) → the cheaper mid model; flagship only if the user names a top model. It must also say in `notes` which model it mapped to. A test checks the prompt keeps this rule.
+- **Same test: "We use Claude a lot for our coding assistant"** came back as Claude Sonnet 5.6 with **3,000 requests/month**, an arbitrary number for "a lot" (marked as guessed). **Fix:** with no stated volume, the model now uses a fixed, obviously round default (10,000/month), marks it as guessed and tells the user in `notes` to enter their real volume.
+- **UI bug found in the same test:** for *"roughly 70% of the prompt is the same instructions"*, the review panel showed "70% / 0% **guessed**". The user had stated 70%; only the batch share (0%) was guessed, but both values shared one row and one badge. **Fix:** one row per field, so each value gets its own "guessed" badge.

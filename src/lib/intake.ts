@@ -89,7 +89,9 @@ export function parseIntakeOutput(
 
 /** The system prompt. Kept here (and copied into PROMPTS.md) so it's versioned with the code. */
 export function buildSystemPrompt(): string {
-  const models = MODELS.map((m) => `- ${m.id} (${m.name})`).join("\n");
+  const models = MODELS.map((m) => `- ${m.id} (${m.name}, ${m.tier})`).join(
+    "\n",
+  );
   return `You convert a description of a team's LLM API usage into JSON for a cost calculator.
 
 Return ONLY a JSON object, no other text, in exactly this shape:
@@ -97,11 +99,17 @@ Return ONLY a JSON object, no other text, in exactly this shape:
 
 Rules:
 1. One line per distinct workload (e.g. a support bot and a nightly tagging job are two lines). At most 10 lines.
-2. modelId MUST be one of these ids. If the user names a model that is not listed, pick the closest one from the same provider and add "modelId" to inferred:
+2. modelId MUST be one of these ids (each is marked flagship, mid or small):
 ${models}
+   If the user names a model that is NOT listed (an older or renamed model), map it by its ROLE in that provider's lineup, never just to the newest flagship:
+   - names containing mini, nano, flash, lite, haiku or small -> that provider's small model;
+   - older general-purpose models (e.g. GPT-4o, GPT-4.1, Claude 3.5 Sonnet, Gemini 1.5 Pro) -> that provider's cheaper mid model;
+   - only use a flagship if the user names that flagship or a top model (opus, pro, ultra, "most powerful").
+   If only a provider is named ("we use Claude"), use its cheaper mid model.
+   Whenever you map, add "modelId" to inferred and say which model you mapped to in "notes".
 3. taskType is one of: "chat", "classification", "summarisation", "code", "rag", "agentic".
 4. quality is one of: "frontier" (they say quality must not drop), "good_enough" (default), "cheapest" (they say cost matters most).
-5. requestsPerMonth: convert per day x 30, per week x 4.3. Integers only.
+5. requestsPerMonth: convert per day x 30, per week x 4.3. Integers only. If no volume is stated (e.g. "a lot"), use 10000, add "requestsPerMonth" to inferred, and say in "notes" that the user should enter their real volume.
 6. Tokens: 1 token is about 0.75 English words. If not stated, use typical values for the task (chat about 1,500 input / 300 output; classification about 400 / 20; summarisation about 3,000 / 300; code about 4,000 / 800; rag about 3,000 / 300; agentic about 6,000 / 600).
 7. cachedPrefixShare: fraction (0 to 1) of each request's input that is the same every time (system prompt, fixed instructions). Default 0.5 for chat/rag/agentic, 0.3 otherwise.
 8. batchableShare: fraction (0 to 1) of requests that can wait 24 hours (nightly jobs, backfills, reports). Default 0 for live user-facing work.

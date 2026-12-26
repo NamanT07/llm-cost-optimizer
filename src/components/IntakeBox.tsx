@@ -141,19 +141,25 @@ export function IntakeBox({
                 {line.requestsPerMonth.toLocaleString("en-US")}
                 {guessed(line.id, "requestsPerMonth")}
               </dd>
-              <dt className="text-slate-700">Tokens in / out</dt>
+              <dt className="text-slate-700">Input tokens per request</dt>
               <dd className="text-slate-900">
-                {line.avgInputTokens.toLocaleString("en-US")} /{" "}
-                {line.avgOutputTokens.toLocaleString("en-US")}
-                {guessed(line.id, "avgInputTokens") ??
-                  guessed(line.id, "avgOutputTokens")}
+                {line.avgInputTokens.toLocaleString("en-US")}
+                {guessed(line.id, "avgInputTokens")}
               </dd>
-              <dt className="text-slate-700">Repeated prefix / can wait</dt>
+              <dt className="text-slate-700">Output tokens per request</dt>
               <dd className="text-slate-900">
-                {Math.round(line.cachedPrefixShare * 100)}% /{" "}
+                {line.avgOutputTokens.toLocaleString("en-US")}
+                {guessed(line.id, "avgOutputTokens")}
+              </dd>
+              <dt className="text-slate-700">Repeated prompt prefix</dt>
+              <dd className="text-slate-900">
+                {Math.round(line.cachedPrefixShare * 100)}%
+                {guessed(line.id, "cachedPrefixShare")}
+              </dd>
+              <dt className="text-slate-700">Can wait 24 hours</dt>
+              <dd className="text-slate-900">
                 {Math.round(line.batchableShare * 100)}%
-                {guessed(line.id, "cachedPrefixShare") ??
-                  guessed(line.id, "batchableShare")}
+                {guessed(line.id, "batchableShare")}
               </dd>
             </dl>
           ))}

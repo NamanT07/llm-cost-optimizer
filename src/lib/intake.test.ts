@@ -63,9 +63,12 @@ describe("LLM output validation (intake)", () => {
     expect(outcome.ok).toBe(false);
   });
 
-  it("lists every known model id in the prompt", () => {
+  it("lists every known model id with its tier, and tells the model how to map unlisted models", () => {
     const prompt = buildSystemPrompt();
-    expect(prompt).toContain("groq:gpt-oss-20b");
-    expect(prompt).toContain("anthropic:claude-haiku-5.5");
+    expect(prompt).toContain("groq:gpt-oss-20b (gpt-oss-20b (Groq), small)");
+    expect(prompt).toContain("openai:gpt-6.3-astra (GPT-6.3 Astra, flagship)");
+    // Regression: "GPT-4o" was mapped to the most expensive flagship, inflating savings.
+    expect(prompt).toMatch(/never just to the newest flagship/);
+    expect(prompt).toMatch(/GPT-4o/);
   });
 });
