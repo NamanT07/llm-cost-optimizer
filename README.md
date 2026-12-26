@@ -1,6 +1,6 @@
 # TokenTrim — LLM Cost Optimizer
 
-**Live demo:** https://llm-cost-optimizer-xi-ivory.vercel.app/ · **Demo video:** _VIDEO_LINK_
+**Live demo:** https://llm-cost-optimizer-xi-ivory.vercel.app/ · **Demo video:** https://drive.google.com/file/d/1ewKzzVN4OtAeuPC2TyBXNU8AV3MXMmIb/view?usp=drive_link
 
 TokenTrim is a free web app that shows engineering teams how much they're overpaying for LLM APIs. Describe your workloads in plain English or fill in a short form, and it compares 19 models across 6 providers to find cheaper models that meet your quality bar, plus the prompt-caching, batch, routing and committed-capacity savings you're missing. It's built for engineering leads and founders at early-stage startups whose LLM bill grows every month, as a lead-generation tool for Meterline (a fictional LLM cost-routing company; Round 1 take-home).
 
