@@ -1,4 +1,4 @@
-import type { Lever, Report } from "@/lib/engine";
+import { ROUTING_EASY_SHARE, type Lever, type Report } from "@/lib/engine";
 import { formatUSD } from "@/lib/workload";
 
 const LEVER_LABELS: Record<Lever, string> = {
@@ -99,6 +99,16 @@ export function Results({ report }: { report: Report }) {
             );
           })}
         </ul>
+        <p className="mt-3 text-sm text-slate-700">
+          Applied in this order, each on what&apos;s left after the previous
+          one, so nothing is counted twice: cheaper model → caching → batch →
+          routing → commitment. Routing is only used when you keep your current
+          model, and assumes {Math.round(ROUTING_EASY_SHARE.chat * 100)}% of
+          chat, {Math.round(ROUTING_EASY_SHARE.rag * 100)}% of RAG and
+          summarisation, and {Math.round(ROUTING_EASY_SHARE.code * 100)}% of
+          code and agentic requests are easy enough for the provider&apos;s
+          smallest model.
+        </p>
       </div>
 
       <div>
@@ -118,21 +128,33 @@ export function Results({ report }: { report: Report }) {
               <p className="mt-1 text-slate-800">{line.reason}</p>
               <p className="mt-2 text-sm text-slate-800">
                 {formatUSD(line.currentCost)}/mo →{" "}
-                <strong>{formatUSD(line.optimisedCost)}/mo</strong>
+                <strong>{formatUSD(line.optimisedCost)}/mo</strong> · saves{" "}
+                <strong className="text-emerald-800">
+                  {formatUSD(line.currentCost - line.optimisedCost)}/mo
+                </strong>
               </p>
 
               {line.alternatives.length > 0 && (
                 <table className="mt-3 w-full text-left text-sm">
                   <caption className="sr-only">
-                    Cheapest models that meet your quality requirement
+                    Top three models that meet your quality requirement
                   </caption>
                   <thead>
                     <tr className="border-b border-slate-300 text-slate-700">
-                      <th scope="col" className="py-1 font-medium">
+                      <th scope="col" className="py-1 pr-2 font-medium">
                         Top options
                       </th>
-                      <th scope="col" className="py-1 text-right font-medium">
-                        Monthly cost (all levers)
+                      <th scope="col" className="py-1 pr-2 font-medium">
+                        Quality tier
+                      </th>
+                      <th
+                        scope="col"
+                        className="py-1 pr-2 text-right font-medium"
+                      >
+                        Cost/mo
+                      </th>
+                      <th scope="col" className="py-1 font-medium">
+                        Trade-off
                       </th>
                     </tr>
                   </thead>
@@ -140,14 +162,18 @@ export function Results({ report }: { report: Report }) {
                     {line.alternatives.map((alt) => (
                       <tr
                         key={alt.model.id}
-                        className="border-b border-slate-100"
+                        className="border-b border-slate-100 align-top"
                       >
-                        <td className="py-1 text-slate-900">
+                        <td className="py-1 pr-2 text-slate-900">
                           {alt.model.name}
                         </td>
-                        <td className="py-1 text-right text-slate-900">
+                        <td className="py-1 pr-2 capitalize text-slate-900">
+                          {alt.tier}
+                        </td>
+                        <td className="py-1 pr-2 text-right text-slate-900">
                           {formatUSD(alt.monthlyCost)}
                         </td>
+                        <td className="py-1 text-slate-800">{alt.tradeOff}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -61,10 +61,13 @@ const ALLOWED: Record<QualityRequirement, string[]> = {
   good_enough: ["frontier", "strong"],
   cheapest: ["frontier", "strong", "basic"],
 };
+const tierOf = (id: string, task: TaskType) =>
+  (TIERS[id]?.[task] ?? "basic") as "frontier" | "strong" | "basic";
 const testCatalog: Catalog = {
   models: [big, mid, small],
   isGoodEnough: (id, task, quality) =>
-    ALLOWED[quality].includes(TIERS[id]?.[task] ?? "basic"),
+    ALLOWED[quality].includes(tierOf(id, task)),
+  tierOf,
 };
 
 // Support bot: 40k chats/month, 2,000 input tokens (75% repeated prompt), 300 output.
@@ -167,6 +170,16 @@ describe("cost engine levers", () => {
     const r = analyzeLine(line, { ...testCatalog, models: [noStack] });
     // Cached = $166, batch without caching = $256 x 0.5 = $128: takes the cheaper.
     expect(r.steps[2].costAfter).toBeCloseTo(128);
+  });
+
+  it("ranks the top-3 options by final cost, with tier and trade-off", () => {
+    const r = analyzeLine(supportBot, testCatalog);
+    expect(r.alternatives.map((a) => a.model.id)).toEqual(["test:mid"]);
+    expect(r.alternatives[0].tier).toBe("strong");
+    expect(r.alternatives[0].tradeOff).toMatch(/Lowest cost/);
+    const cheapest = analyzeLine(ticketTagging, testCatalog).alternatives;
+    expect(cheapest.map((a) => a.model.id)).toEqual(["test:small", "test:mid"]);
+    expect(cheapest[1].tradeOff).toMatch(/vs cheapest/);
   });
 
   it("only applies the commitment discount when the line is already optimal", () => {

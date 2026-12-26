@@ -1,9 +1,10 @@
 import { MODELS } from "@/data/models";
-import { meetsRequirement } from "@/data/tiers";
+import { meetsRequirement, tierFor } from "@/data/tiers";
 import { baseMonthlyCost } from "./cost";
 import type {
   ModelPricing,
   QualityRequirement,
+  QualityTier,
   TaskType,
   WorkloadLine,
 } from "./types";
@@ -59,12 +60,23 @@ export interface Catalog {
     task: TaskType,
     quality: QualityRequirement,
   ) => boolean;
+  tierOf: (modelId: string, task: TaskType) => QualityTier;
 }
 
 export const DEFAULT_CATALOG: Catalog = {
   models: MODELS,
   isGoodEnough: meetsRequirement,
+  tierOf: tierFor,
 };
+
+export interface Alternative {
+  model: ModelPricing;
+  /** Monthly cost on this model with every lever applied. */
+  monthlyCost: number;
+  tier: QualityTier;
+  /** One short phrase on what you give up or gain with this option. */
+  tradeOff: string;
+}
 
 export interface LeverStep {
   lever: Lever;
@@ -84,7 +96,7 @@ export interface LineResult {
   optimisedCost: number;
   steps: LeverStep[];
   /** Cheapest models that meet the requirement, fully optimised (max 3). */
-  alternatives: { model: ModelPricing; monthlyCost: number }[];
+  alternatives: Alternative[];
   reason: string;
 }
 
@@ -231,7 +243,7 @@ export function analyzeLine(
     saved: costs[i] - costs[i + 1],
   }));
 
-  const alternatives = catalog.models
+  const ranked = catalog.models
     .filter(
       (m) =>
         m.id !== current.id &&
@@ -241,9 +253,14 @@ export function analyzeLine(
       model: m,
       monthlyCost:
         optimiseOnModel(line, m).afterBatch * (1 - COMMITMENT_DISCOUNT),
+      tier: catalog.tierOf(m.id, line.taskType),
     }))
     .sort((a, b) => a.monthlyCost - b.monthlyCost)
     .slice(0, 3);
+  const alternatives: Alternative[] = ranked.map((alt, i) => ({
+    ...alt,
+    tradeOff: describeTradeOff(alt, ranked[0].monthlyCost, i === 0, line),
+  }));
 
   return {
     lineId: line.id,
@@ -256,6 +273,33 @@ export function analyzeLine(
     alternatives,
     reason: explain(line, current, recommended, routedTo),
   };
+}
+
+/** Short, factual trade-off for the top-3 comparison table. */
+export function describeTradeOff(
+  alt: { model: ModelPricing; monthlyCost: number; tier: QualityTier },
+  cheapestCost: number,
+  isCheapest: boolean,
+  line: WorkloadLine,
+): string {
+  const parts: string[] = [];
+  parts.push(
+    isCheapest
+      ? "Lowest cost"
+      : `+$${Math.round(alt.monthlyCost - cheapestCost).toLocaleString("en-US")}/mo vs cheapest`,
+  );
+  if (alt.tier === "frontier") parts.push("highest quality tier");
+  if (line.batchableShare > 0 && !alt.model.batchDiscount) {
+    parts.push("no batch discount");
+  }
+  if (line.cachedPrefixShare > 0 && alt.model.cacheReadPerMTok === undefined) {
+    parts.push("no prompt caching");
+  }
+  if (alt.model.provider === "groq") parts.push("open-weight model");
+  if (alt.model.provider !== line.modelId.split(":")[0]) {
+    parts.push("new provider to integrate");
+  }
+  return parts.join("; ");
 }
 
 function explain(
