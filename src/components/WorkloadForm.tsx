@@ -15,6 +15,9 @@ const PROVIDER_LABELS: Record<Provider, string> = {
 
 interface Props {
   lines: WorkloadLine[];
+  /** Fields the AI guessed, per line id (shown as "guessed" badges). */
+  inferred?: Record<string, string[]>;
+  onFieldsEdited?: (lineId: string, fields: string[]) => void;
   onChange: (lines: WorkloadLine[]) => void;
   onAdd: () => void;
 }
@@ -29,9 +32,24 @@ function toNumber(value: string): number {
   return Number.isFinite(n) && n >= 0 ? n : 0;
 }
 
-export function WorkloadForm({ lines, onChange, onAdd }: Props) {
+export function WorkloadForm({
+  lines,
+  inferred = {},
+  onFieldsEdited,
+  onChange,
+  onAdd,
+}: Props) {
   function update(index: number, patch: Partial<WorkloadLine>) {
+    onFieldsEdited?.(lines[index].id, Object.keys(patch));
     onChange(lines.map((l, i) => (i === index ? { ...l, ...patch } : l)));
+  }
+
+  function badge(lineId: string, field: keyof WorkloadLine) {
+    return inferred[lineId]?.includes(field) ? (
+      <span className="ml-1 rounded bg-amber-100 px-1 text-xs font-medium text-amber-900">
+        guessed
+      </span>
+    ) : null;
   }
 
   function remove(index: number) {
@@ -55,6 +73,7 @@ export function WorkloadForm({ lines, onChange, onAdd }: Props) {
               <div className="sm:col-span-2">
                 <label htmlFor={`${p}-model`} className={labelClass}>
                   Current model
+                  {badge(line.id, "modelId")}
                 </label>
                 <select
                   id={`${p}-model`}
@@ -84,6 +103,7 @@ export function WorkloadForm({ lines, onChange, onAdd }: Props) {
               <div>
                 <label htmlFor={`${p}-task`} className={labelClass}>
                   Task type
+                  {badge(line.id, "taskType")}
                 </label>
                 <select
                   id={`${p}-task`}
@@ -106,6 +126,7 @@ export function WorkloadForm({ lines, onChange, onAdd }: Props) {
               <div>
                 <label htmlFor={`${p}-quality`} className={labelClass}>
                   Quality requirement
+                  {badge(line.id, "quality")}
                 </label>
                 <select
                   id={`${p}-quality`}
@@ -128,6 +149,7 @@ export function WorkloadForm({ lines, onChange, onAdd }: Props) {
               <div>
                 <label htmlFor={`${p}-requests`} className={labelClass}>
                   Requests per month
+                  {badge(line.id, "requestsPerMonth")}
                 </label>
                 <input
                   id={`${p}-requests`}
@@ -148,6 +170,7 @@ export function WorkloadForm({ lines, onChange, onAdd }: Props) {
               <div>
                 <label htmlFor={`${p}-input`} className={labelClass}>
                   Avg input tokens per request
+                  {badge(line.id, "avgInputTokens")}
                 </label>
                 <input
                   id={`${p}-input`}
@@ -167,6 +190,7 @@ export function WorkloadForm({ lines, onChange, onAdd }: Props) {
               <div>
                 <label htmlFor={`${p}-output`} className={labelClass}>
                   Avg output tokens per request
+                  {badge(line.id, "avgOutputTokens")}
                 </label>
                 <input
                   id={`${p}-output`}
@@ -186,6 +210,7 @@ export function WorkloadForm({ lines, onChange, onAdd }: Props) {
               <div>
                 <label htmlFor={`${p}-prefix`} className={labelClass}>
                   Repeated prompt prefix (% of input)
+                  {badge(line.id, "cachedPrefixShare")}
                 </label>
                 <input
                   id={`${p}-prefix`}
@@ -206,6 +231,7 @@ export function WorkloadForm({ lines, onChange, onAdd }: Props) {
               <div>
                 <label htmlFor={`${p}-batch`} className={labelClass}>
                   Can wait 24 hours (% of requests)
+                  {badge(line.id, "batchableShare")}
                 </label>
                 <input
                   id={`${p}-batch`}

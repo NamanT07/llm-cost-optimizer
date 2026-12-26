@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { buildReport } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/types";
+import type { InferableField, IntakeResult } from "@/lib/intake";
 import { emptyLine, parseSavedWorkload, STORAGE_KEY } from "@/lib/workload";
+import { IntakeBox } from "./IntakeBox";
 import { Results } from "./Results";
 import { SaveReport } from "./SaveReport";
 import { WorkloadForm } from "./WorkloadForm";
@@ -25,6 +27,26 @@ function loadSaved(): WorkloadLine[] {
  */
 export function Optimizer() {
   const [lines, setLines] = useState<WorkloadLine[]>(loadSaved);
+  // Fields the AI guessed, per line id. A badge disappears once the user edits it.
+  const [inferred, setInferred] = useState<Record<string, InferableField[]>>(
+    {},
+  );
+
+  function applyIntake(result: IntakeResult) {
+    setLines(result.lines);
+    setInferred(result.inferred);
+  }
+
+  function onFieldsEdited(lineId: string, fields: string[]) {
+    setInferred((prev) =>
+      prev[lineId]
+        ? {
+            ...prev,
+            [lineId]: prev[lineId].filter((f) => !fields.includes(f)),
+          }
+        : prev,
+    );
+  }
 
   // Save on every change, so a page reload keeps the user's workload.
   useEffect(() => {
@@ -46,8 +68,11 @@ export function Optimizer() {
         >
           Your workload
         </h2>
+        <IntakeBox onApply={applyIntake} />
         <WorkloadForm
           lines={lines}
+          inferred={inferred}
+          onFieldsEdited={onFieldsEdited}
           onChange={setLines}
           onAdd={() => setLines([...lines, emptyLine()])}
         />
