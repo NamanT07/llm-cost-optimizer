@@ -54,3 +54,11 @@
 **Learned:** TypeScript basics coming from Java (types, unions, Record, array methods). Applying levers in sequence on the previous result makes double-counting impossible by design.
 **Stuck on:** Vitest didn't understand the "@/" import alias (fixed with vitest.config.mts); a Vite warning about ESM in a CommonJS file (fixed by renaming to .mts).
 **Tomorrow:** Workload form, results page, Vercel deploy, then AI intake, lead capture and share URL.
+## Day 6 — 2026-12-26
+**Hours worked:** 8
+**Shipped today:** All remaining MVP features: results page shows quality tier, trade-off and per-line savings; Supabase database (RLS on); shareable report URLs with a dynamic Open Graph image; lead capture with Resend email, savings-based CTA (book a call over $1,000/month, price alerts under $50) and per-IP rate limits; plain-English intake with schema validation, review step, "guessed" badges, fallback to the form and a hard daily LLM spend cap. 29 tests. PROMPTS.md, ARCHITECTURE.md, TESTS.md, README, GTM, UNIT_ECONOMICS, METRICS, LANDING_COPY, RETRO.
+**Learned:** How to keep an LLM out of the critical path: one call, validated output, human review, and a budget reserved before the call that fails closed. Also how Row Level Security protects data even when the public key is exposed.
+**Stuck on:** Couldn't sign in to the Groq console, so I switched the intake to Gemini 3.5 Flash-Lite (Groq kept as an option). Git push failed twice with "Could not connect to server" (network); retried later. Supabase briefly said I lacked permission to create a project right after creating the org.
+**Tomorrow:** Submission deadline. Final checks on the live site, demo video, submit the form.
+
+**Assumptions:** Resend without a verified domain only delivers to the account owner's email; documented as a known limitation for the demo.
