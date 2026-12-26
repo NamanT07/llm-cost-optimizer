@@ -5,6 +5,7 @@ import { buildReport } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/types";
 import { emptyLine, parseSavedWorkload, STORAGE_KEY } from "@/lib/workload";
 import { Results } from "./Results";
+import { SaveReport } from "./SaveReport";
 import { WorkloadForm } from "./WorkloadForm";
 
 /** Read the saved workload from the browser (falls back to the default). */
@@ -51,7 +52,10 @@ export function Optimizer() {
           onAdd={() => setLines([...lines, emptyLine()])}
         />
       </section>
-      <Results report={report} />
+      <div className="space-y-10">
+        <Results report={report} />
+        <SaveReport lines={lines} report={report} />
+      </div>
     </div>
   );
 }
